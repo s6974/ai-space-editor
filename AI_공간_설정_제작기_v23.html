@@ -1,0 +1,411 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 공간 설정 제작기</title>
+<style>
+:root{font-family:system-ui,'Malgun Gothic',sans-serif;background:#101923;color:#edf4fb;color-scheme:dark}*{box-sizing:border-box}body{margin:0}header{padding:18px 24px;border-bottom:1px solid #344b60}h1{font-size:21px;margin:0 0 5px}p,.help{font-size:13px;color:#bacddb;line-height:1.7;margin:5px 0}main{padding:15px 21px 35px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid #3b5268;background:#1b2b3a;border-radius:10px;margin:10px 0}label{font-size:13px}input{font:inherit;background:#142332;color:white;border:1px solid #607d91;border-radius:6px;padding:7px}input[type=number]{width:65px}input[type=range]{accent-color:#78bde4}button{border:1px solid #718fa5;border-radius:7px;padding:9px 11px;background:#30485e;color:white;font:inherit;font-size:13px;cursor:pointer;touch-action:manipulation}button:hover{background:#41617c}button:disabled{cursor:not-allowed;opacity:.4;background:#344654}button.on{background:#167c68;border-color:#a4ecce}button.primary{background:#126f98}button.danger{border-color:#bf7777}#text{flex:1;min-width:145px}#selection{font-size:13px;min-width:145px}#file{display:none}.workspace{padding:12px;max-height:72vh;overflow:auto;border:1px solid #486175;border-radius:10px;background:#14202b}.orientation{text-align:center;font-size:13px;color:#9cb6c8;margin:6px}.grid{display:grid;width:max-content;margin:auto;padding:5px;background:#8294a6;user-select:none;touch-action:auto}.cell{align-items:flex-start;justify-content:flex-start;text-align:left;position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;background:#293b4a;box-sizing:border-box;border-style:solid;border-width:0;cursor:pointer}.cell .content{position:relative;z-index:2;font-size:14px;line-height:1.3;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;max-width:100%;max-height:100%;padding:5px;outline:0;user-select:text;cursor:text}.cell .content:focus{background:#172635;box-shadow:0 0 0 2px #6ebfea;border-radius:3px}.cell .index{position:absolute;top:1px;left:3px;font-size:9px;opacity:.5;pointer-events:none;z-index:1}.cell .zone{position:absolute;inset:0;pointer-events:none;z-index:0}.cell.selected{box-shadow:inset 0 0 0 3px #ffce60}.cell.target{box-shadow:inset 0 0 0 4px #ffdb5c!important}.cell.part .content{pointer-events:none}.cell .content:not(:empty){width:100%;align-content:start;text-align:left}.grid .cell{outline-offset:-1px}.zones{margin-top:18px;border-top:1px solid #42566a;padding-top:13px}.zones h2{font-size:16px;margin:0 0 8px}.zone-row{display:flex;align-items:center;gap:9px;padding:9px 6px;border-bottom:1px solid #304659}.zone-color{width:23px;height:23px;border-radius:5px;flex-shrink:0;border:1px solid #d8e1ea}.zone-row input{flex:1;min-width:0}.zone-num{font-size:13px;width:55px}.small{font-size:12px;color:#a8bdcb}.status{color:#a6ddfa;min-height:22px;font-size:13px;margin:10px 0}.toolbar-label{font-size:12px;color:#a9c5d8}.tools{display:inline-flex;gap:7px;align-items:center}#zoneList{max-width:960px}.code-panel{border:1px solid #5a7890;background:#162736;border-radius:10px;padding:14px;margin:12px 0;max-width:1100px}.code-panel[hidden]{display:none}.code-panel textarea{width:100%;min-height:125px;resize:vertical;font:12px/1.5 Consolas,monospace;background:#0b1621;color:#e4f2fc;border:1px solid #718fa5;border-radius:7px;padding:10px;white-space:pre;tab-size:2}.code-panel .bar{margin:6px 0}.code-panel .notice{font-size:12px;color:#c5d7e5}@media(max-width:650px){main{padding:9px}header{padding:12px}h1{font-size:18px}button{padding:9px 8px}}
+.dialog-backdrop{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}.dialog-backdrop[hidden]{display:none}.dialog-panel{width:min(450px,100%);background:#22384a;border:1px solid #98b6ca;border-radius:12px;padding:22px;box-shadow:0 16px 55px #0009;line-height:1.6}.dialog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.dialog-actions input{vertical-align:middle;accent-color:#79c3ec}
+
+.library-panel{margin:14px 0;padding:13px;background:#1b2b3a;border:1px solid #59738a;border-radius:10px}
+.library-panel h2{margin:0 0 7px;font-size:16px}.library-panel p{margin:2px 0 10px}
+.library-dialog{width:min(850px,100%);max-height:88vh;overflow:auto}
+.library-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.library-item{padding:11px;background:#152637;border:1px solid #526d83;border-radius:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.library-item .info{flex:1;min-width:180px}.library-item .info strong{font-size:14px}.library-item .info p{white-space:pre-wrap;color:#b7cadd;font-size:12px;line-height:1.45;margin:4px 0}
+.library-item .buttons{display:flex;gap:6px;flex-wrap:wrap}
+.dialog-panel input[type=text],.dialog-panel textarea{width:100%;background:#112434;border:1px solid #7690a3;border-radius:6px;padding:9px;color:white;font:inherit}
+.dialog-panel textarea{min-height:75px;resize:vertical}.dialog-panel .field{margin:10px 0}
+.preview-grid{display:grid;width:max-content;max-width:none;background:#8496a6;padding:3px;user-select:none}
+.preview-cell{position:relative;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;font-size:12px;overflow:hidden;background:#293b4a;border-style:solid;border-width:0}
+.preview-cell .preview-label{position:relative;z-index:2;max-width:100%;max-height:100%;overflow:hidden;overflow-wrap:anywhere;padding:3px}
+.preview-cell .preview-zone{position:absolute;inset:0;pointer-events:none}
+.preview-workspace{overflow:auto;max-height:53vh;padding:10px;background:#0f1d29;border:1px solid #536b80;border-radius:8px}
+.cell.structure{background:#fff!important;color:#000!important}
+.cell.structure .content{visibility:hidden}
+.cell .structure-title{position:absolute;z-index:4;top:6px;left:5px;right:2px;color:#000;font-size:13px;font-weight:700;text-align:left;overflow:hidden;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.cell.structure .index,.cell.structure .zone{display:none}
+.structure-desc{font-size:12px;color:#bcd4e5}
+
+/* 20: 초보자 안내 창 — 편집 데이터와 별도로 렌더링 */
+.guide-trigger{margin-left:auto;background:#244f6c;border-color:#78accb;font-weight:700;white-space:nowrap}
+.guide-backdrop{position:fixed;inset:0;z-index:150;background:#08121de8;display:flex;align-items:center;justify-content:center;padding:16px}
+.guide-backdrop[hidden]{display:none}
+.guide-shell{width:min(1000px,100%);height:min(91vh,890px);display:flex;flex-direction:column;overflow:hidden;background:#1b2d3c;border:1px solid #789bb6;border-radius:15px;box-shadow:0 18px 60px #000b}
+.guide-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:15px 18px;border-bottom:1px solid #476077;background:#21384a;flex-shrink:0}
+.guide-head h2{font-size:19px;margin:0}.guide-head p{margin:3px 0 0}.guide-body{display:flex;flex:1;min-height:0}
+.guide-nav{width:212px;flex-shrink:0;padding:13px;background:#152635;border-right:1px solid #3f5a70;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.guide-nav button{display:block;text-align:left;width:100%;border:1px solid transparent;background:transparent;color:#c7d9e8;padding:11px 12px;line-height:1.35}
+.guide-nav button[aria-selected="true"]{background:#245575;border-color:#76abc9;color:#fff;font-weight:700}
+.guide-main{flex:1;min-width:0;overflow:auto;padding:22px 27px 32px;line-height:1.75;font-size:14px;color:#dfedf7}
+.guide-main h3{font-size:21px;margin:0 0 8px;color:#fff}.guide-main h4{font-size:16px;margin:20px 0 7px;color:#aee1ff}.guide-main p{font-size:14px;color:#d0e3f2;margin:7px 0 12px}.guide-main ul,.guide-main ol{padding-left:23px;margin:7px 0 13px}.guide-main li{margin:5px 0}.guide-main b{color:white}.guide-main code{background:#102232;padding:2px 5px;border-radius:4px;color:#b6e4fa}.guide-main .guide-note{background:#122839;border-left:3px solid #83c6eb;border-radius:4px;padding:10px 13px;margin:13px 0}.guide-main .guide-warning{border-left-color:#f1bd68}
+.guide-figure{border:1px solid #516d83;background:#102331;border-radius:10px;padding:13px;margin:12px 0 17px}.guide-figure figcaption{font-size:12px;color:#abc8dc;margin-top:9px;text-align:center}
+.guide-tiles{display:grid;grid-template-columns:repeat(5,36px);grid-auto-rows:36px;gap:3px;justify-content:center;margin:auto;max-width:max-content}
+.guide-tiles span{border:2px solid #f6fbff;background:#2b3d4b;font-size:12px;display:flex;justify-content:center;align-items:center;text-align:center;color:#fff;overflow:hidden}.guide-tiles .wall{border-color:#05080b}.guide-tiles .floor{border-color:white}.guide-tiles .chosen{background:#4b7897}.guide-tiles .door{background:#496e62}.guide-tiles .z1{background:#8b4141}.guide-tiles .z2{background:#93663b}.guide-tiles .building{background:#fff;border-color:#030303;color:#111;font-weight:700}.guide-tiles .muted{opacity:.45}
+.guide-side{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:22px}.guide-side>div{flex:0 0 auto}.guide-tag{font-size:12px;text-align:center;color:#b5cfe0;margin-bottom:6px}.guide-labelrow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.guide-labelrow span{border:1px solid #5e7c91;border-radius:15px;padding:3px 10px;font-size:12px}
+.guide-footer{border-top:1px solid #456177;padding:10px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#203647;flex-shrink:0}
+.guide-footer .guide-progress{font-size:12px;color:#b9d0de}
+@media(max-width:670px){.guide-backdrop{padding:0}.guide-shell{height:100dvh;max-height:none;border-radius:0;border:0}.guide-head{padding:12px}.guide-head h2{font-size:17px}.guide-body{flex-direction:column}.guide-nav{width:100%;overflow-x:auto;overflow-y:hidden;display:flex;flex-direction:row;border-right:0;border-bottom:1px solid #44617a;padding:9px;gap:5px}.guide-nav button{width:auto;white-space:nowrap;flex-shrink:0;font-size:12px;padding:9px}.guide-main{padding:18px 15px 26px;font-size:13px}.guide-main h3{font-size:19px}.guide-main p{font-size:13px}.guide-trigger{margin-left:auto}}
+
+/* v23: 밝은 화면 배경의 안내 텍스트 가독성 개선. 어두운 기능 패널 제외. */
+body{background:#ffffff}
+header{background:#ffffff;color:#111111;border-bottom-color:#b6c0ca}
+header h1{color:#111111}
+header p{color:#111111}
+main>.help{color:#111111}
+main>.help b{color:#111111}
+main>.status{color:#111111}
+.zones>h2{color:#111111}
+</style></head><body>
+<header><h1>AI 공간 설정 제작기</h1><p>병합 · 벽/바닥 타일 · 1~9번 구역 · 구조물 라이브러리 · 상위 지도 구성</p></header>
+
+<div id="guideDialog" class="guide-backdrop" hidden>
+ <section class="guide-shell" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <div class="guide-head"><div><h2 id="guideTitle">📖 공간 배치 편집기 사용 설명서</h2><p>처음 사용하는 사람을 위한 조작 안내 · 편집 중인 배치는 변경되지 않음</p></div><button id="guideClose" aria-label="설명서 닫기">✕ 닫기</button></div>
+  <div class="guide-body"><nav class="guide-nav" id="guideNav" aria-label="설명서 목차" role="tablist"></nav><article class="guide-main" id="guideContent" tabindex="0" aria-live="polite"></article></div>
+  <div class="guide-footer"><span class="guide-progress" id="guideProgress">1 / 8</span><div class="tools"><button id="guidePrevious">이전</button><button id="guideNext" class="primary">다음</button></div></div>
+ </section>
+</div>
+<main>
+<div class="bar"><label>가로 <input id="cols" type="number" min="1" max="40" value="20">칸</label><label>세로 <input id="rows" type="number" min="1" max="30" value="5">칸</label><button id="resize" class="primary">격자 변경</button><label>화면 칸 크기 <input id="size" type="range" min="45" max="110" step="5" value="65"> <span id="sizeLabel">65px</span></label><button id="shiftToggle">Shift 토글: 꺼짐</button><button id="ctrlToggle">Ctrl 토글: 꺼짐</button><button id="reset" class="danger">전체 초기화</button><button id="guideOpen" class="guide-trigger" aria-haspopup="dialog">📖 사용 설명서</button></div>
+<div class="bar"><span class="toolbar-label">타일 지정</span><button id="tileWall" title="현재 선택 영역에 벽 타일을 한 번 적용">타일 : 벽</button><button id="tileFloor" title="현재 선택 영역에 바닥 타일을 한 번 적용">타일 : 바닥</button><span class="small">검정 테두리=벽 / 흰 테두리=바닥(기본값) · 선택한 영역에 누를 때 한 번 적용</span></div>
+<div class="bar"><strong id="selection">선택한 칸 없음</strong><input id="text" placeholder="텍스트 입력 (칸에서 직접 입력 가능)"><button id="apply">글자 적용</button><button id="clearText">글자 해제</button><button id="merge">병합</button><button id="split">병합 해제</button><button id="partialSplit">부분해제</button></div>
+<div class="help"><b>기본:</b> 칸을 눌러 직접 글자 입력. <b>Shift 드래그</b>는 지나간 칸만 선택하고, <b>Ctrl 클릭</b>은 병합된 공간 속 정확한 한 칸을 지정해. 모바일은 토글 버튼을 사용해. <b>타일 : 벽/바닥</b>을 누르면 현재 선택한 영역에 한 번 적용돼. 다른 영역은 자동으로 바뀌지 않아. 타일은 글자가 아니라 <b>테두리 색</b>으로 표시돼.</div>
+<div id="resizeDialog" class="dialog-backdrop" hidden><div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="resizePrompt"><div id="resizePrompt">격자를 축소하면 가장 끝번호부터 칸이 삭제됩니다. 축소하시겠습니까?</div><div class="dialog-actions"><button id="resizeYes" class="primary">확인</button><button id="resizeNo">취소</button><label class="small"><input type="checkbox" id="skipResizeWarning"> 다시 물어보지 않음</label></div></div></div>
+<div id="importDialog" class="dialog-backdrop" hidden><div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="importPrompt"><div id="importPrompt"><b>배치를 불러올까요?</b><p>코드의 배치로 현재 편집기 전체를 교체합니다. 기존 편집 내용은 덮어써져요.</p></div><div class="dialog-actions"><button id="importYes" class="primary">확인 · 불러오기</button><button id="importNo">취소</button></div></div></div>
+<div class="workspace"><div class="orientation">↑ 북쪽</div><div class="grid" id="grid"></div><div class="orientation">↓ 남쪽</div></div><div class="status" id="status" role="status"></div>
+<section class="zones"><h2>구역 지정</h2><div class="bar"><button class="primary" id="addZone">구역추가</button><button id="excludeZone">구역에서 선택 칸 제외</button><span class="small">Shift로 범위를 그린 뒤 구역추가. Ctrl로 특정 칸 지정 후 제외 가능. 구역은 겹치지 않으며, 삭제하면 번호와 색상이 자동으로 앞으로 당겨져.</span></div><div id="zoneList"></div></section>
+
+<section class="library-panel"><h2>구조물 라이브러리 · 상위 지도</h2>
+<p class="small">현재 지도를 이름과 설명으로 저장하거나, 저장된 구조를 선택한 칸에 이름만 표시하는 객체로 배치해. 배치한 구조는 「살펴보기」로 내부를 읽기 전용 열람할 수 있어.</p>
+<div class="bar"><button id="librarySave" class="primary">현재 구조 저장</button><button id="libraryOpen">라이브러리 열기</button><button id="libraryPlace">선택 영역에 구조 배치</button><button id="libraryInspect">살펴보기</button><button id="libraryRemove">구조 배치 해제</button><span class="small" id="libraryCount"></span></div>
+</section>
+<div id="libraryDialog" class="dialog-backdrop" hidden><div class="dialog-panel library-dialog" role="dialog" aria-modal="true" aria-labelledby="libraryDialogTitle">
+<h2 id="libraryDialogTitle" style="margin:0 0 8px;font-size:18px">구조물 라이브러리</h2><p id="libraryDialogHint" class="small"></p><div class="library-list" id="libraryList"></div><div class="dialog-actions"><button id="libraryClose">닫기</button></div>
+</div></div>
+<div id="structureSaveDialog" class="dialog-backdrop" hidden><div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="saveStructureTitle">
+<h2 id="saveStructureTitle" style="font-size:18px">현재 구조 저장</h2>
+<div class="field"><label>저장 방식</label><div class="bar" style="margin:4px 0"><label><input type="radio" name="structureSaveMode" id="structureNew" value="new" checked> 신규로 저장하기</label><label><input type="radio" name="structureSaveMode" id="structureOverwrite" value="overwrite"> 기존 저장에 덮어쓰기</label></div></div>
+<div class="field" id="overwriteSelectRow" hidden><label for="structureExisting">덮어쓸 기존 구조물</label><select id="structureExisting" style="display:block;width:100%;padding:9px;background:#112434;color:white;border:1px solid #7690a3;border-radius:6px"></select></div>
+<div class="field"><label for="structureName">이름 (중복 불가 · 고유 ID)</label><input type="text" id="structureName" maxlength="90" placeholder="예: 오래된 주택"></div>
+<div class="field"><label for="structureDescription">설명</label><textarea id="structureDescription" maxlength="1000" placeholder="예: 침실 2개와 욕실이 있는 단층 주택"></textarea></div>
+<div class="dialog-actions"><button id="structureSaveYes" class="primary">라이브러리에 저장</button><button id="structureSaveNo">취소</button></div></div></div>
+<div id="structurePreviewDialog" class="dialog-backdrop" hidden><div class="dialog-panel library-dialog" role="dialog" aria-modal="true" aria-labelledby="structurePreviewTitle">
+<h2 id="structurePreviewTitle" style="font-size:18px">구조물 살펴보기</h2><p id="structurePreviewInfo" class="small"></p>
+<div class="bar"><label>미리보기 확대 <input id="previewSize" type="range" min="24" max="90" value="45" step="3"></label><span class="small" id="previewScale">45px</span></div>
+<div class="preview-workspace"><div class="preview-grid" id="structurePreviewGrid"></div></div>
+<div id="structurePreviewZones" class="small" style="margin-top:10px"></div>
+<div class="dialog-actions"><button id="structurePreviewClose" class="primary">닫기</button></div></div></div>
+
+<div class="bar"><button id="copy">AI용 압축 설정 복사</button><button id="codeSave" class="primary">코드 저장</button><button id="codeLoad">코드 불러오기</button><button id="save">JSON 파일 저장</button><button id="load">JSON 불러오기</button><input id="file" type="file" accept=".json,application/json"><span class="small">JSON에는 현재 지도 및 사용된 하위 라이브러리 항목이 포함돼 · 코드는 이름과 배치 위치만 저장</span></div>
+<section id="codePanel" class="code-panel" hidden>
+<strong id="codePanelTitle">배치 코드</strong>
+<p class="notice" id="codeHelp">코드를 복사해 보관하거나 붙여넣어 편집기를 복원할 수 있어. 이전 버전 JSON 코드도 불러올 수 있어.</p>
+<textarea id="codeArea" spellcheck="false" placeholder="여기에 저장했던 배치 코드를 붙여넣으세요"></textarea>
+<div class="bar"><button id="codeCopy">코드 복사</button><button id="codeApply" class="primary">불러오기 적용</button><button id="codeClose">닫기</button><span class="small" id="codeStatus" role="status"></span></div>
+</section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),K='dump-house-room-editor-v9',LIB_KEY='dump-house-structure-library-v16',skipKey='dump-house-resize-warning-skip-v11',oldKeys=['dump-house-north-room-grid-v2','dump-house-north-room-grid-v1'];
+const coord=(r,c)=>`${r},${c}`,parse=id=>id.split(',').map(Number),blank=(r,c)=>({coords:[coord(r,c)],text:''});
+const palette=[['빨강','#f05252'],['주황','#f49440'],['노랑','#f3d34b'],['초록','#53c87a'],['파랑','#4f9df1'],['남색','#6a70d6'],['보라','#b072df'],['갈색','#af8060'],['분홍','#f281b1']];
+let S={cols:20,rows:5,size:65,groups:[],tiles:{},zones:[],placements:[]};let active=null,selected=new Set(),drag=null,shiftMode=false,ctrlMode=false,partial=null,owners=new Map(),mapEls=new Map(),lastClickedCellId=null;
+function newId(){return typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
+let library=[];
+try{const saved=JSON.parse(localStorage.getItem(LIB_KEY)||'[]');if(Array.isArray(saved))library=saved.filter(e=>e&&e.id&&e.name&&e.state&&normalize(e.state))}catch(e){}
+// v16 라이브러리의 UUID를 사용자 지정 이름 ID로 마이그레이션한다.
+// 동일 이름의 과거 항목은 안전하게 별도 접미사를 붙여 보존한다.
+function migrateLibraryNames(){const remap=new Map(),used=new Set();let changed=false;
+ for(const e of library){const old=e.id;let name=String(e.name||e.id).trim()||'이름없는 구조물';const base=name;let n=2;while(used.has(name))name=base+' ('+(n++)+')';used.add(name);e.name=name;e.id=name;remap.set(old,name);if(old!==name)changed=true}
+ const link=st=>{for(const pl of st?.placements||[]){if(remap.has(pl.libraryId)){pl.libraryId=remap.get(pl.libraryId);changed=true}const target=library.find(x=>x.id===pl.libraryId);if(target)pl.name=target.name}};
+ for(const e of library)link(e.state);
+ // 현재 지도 S는 아래 초기화 시점 이후에 마이그레이션한다.
+ return {remap,changed};
+}
+function saveLibrary(){try{localStorage.setItem(LIB_KEY,JSON.stringify(library));updateLibraryCount();return true}catch(e){msg('라이브러리 저장 실패: 저장 공간 부족 또는 브라우저 제한. JSON 백업을 권장해.');return false}}
+function updateLibraryCount(){const el=$('libraryCount');if(el)el.textContent=`저장 구조 ${library.length}개 · 지도 배치 ${(S.placements||[]).length}개`}
+function msg(v){$('status').textContent=v}
+function components(coords){const rem=new Set(coords),out=[];while(rem.size){const first=rem.values().next().value,q=[first],comp=[];rem.delete(first);for(let i=0;i<q.length;i++){const p=q[i];comp.push(p);const [r,c]=parse(p);for(const id of [coord(r-1,c),coord(r+1,c),coord(r,c-1),coord(r,c+1)])if(rem.delete(id))q.push(id)}out.push(comp)}return out}
+function makeGroup(coords,text=''){return {coords:[...new Set(coords)],text:String(text)}}
+function init(){S.groups=[];for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++)S.groups.push(blank(r,c));S.tiles={};S.zones=[];S.placements=[]}
+function normalize(o){if(!o||!Number.isInteger(o.cols)||!Number.isInteger(o.rows)||o.cols<1||o.cols>40||o.rows<1||o.rows>30)return null;const s={cols:o.cols,rows:o.rows,size:Math.min(110,Math.max(45,+o.size||65)),groups:[],tiles:{},zones:[],placements:[]};let used=new Set();for(const a of o.groups||o.cells||[]){let ids=a.coords;if(!Array.isArray(ids)&&Number.isInteger(a.r)&&Number.isInteger(a.c)){ids=[];for(let r=a.r;r<a.r+(a.rs||1);r++)for(let c=a.c;c<a.c+(a.cs||1);c++)ids.push(coord(r,c))}if(!Array.isArray(ids))continue;ids=[...new Set(ids)].filter(id=>{if(!/^\d+,\d+$/.test(id))return false;let [r,c]=parse(id);return r>=0&&c>=0&&r<s.rows&&c<s.cols&&!used.has(id)});for(const id of ids)used.add(id);for(const part of components(ids))s.groups.push(makeGroup(part,a.text||''))}for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++)if(!used.has(coord(r,c)))s.groups.push(blank(r,c));if(o.tiles&&typeof o.tiles==='object')for(const [id,val] of Object.entries(o.tiles)){if(!/^\d+,\d+$/.test(id))continue;let [r,c]=parse(id);if(r<s.rows&&c<s.cols&&(val==='wall'||val==='floor'))s.tiles[id]=val}if(Array.isArray(o.zones))for(const z of o.zones){const coords=[...new Set(z.coords||[])].filter(id=>/^\d+,\d+$/.test(id)&&parse(id)[0]<s.rows&&parse(id)[1]<s.cols);if(coords.length&&s.zones.length<9)s.zones.push({name:String(z.name||''),coords})}if(Array.isArray(o.placements)){
+ const occupied=new Set();
+ for(const p of o.placements){if(!p||typeof p.name!=='string'||!Array.isArray(p.coords))continue;
+ const pcs=[...new Set(p.coords)].filter(id=>/^\d+,\d+$/.test(id)&&parse(id)[0]<s.rows&&parse(id)[1]<s.cols&&!occupied.has(id));
+ if(!pcs.length)continue;pcs.forEach(id=>occupied.add(id));
+ s.placements.push({id:String(p.id||newId()),libraryId:String(p.libraryId||''),name:p.name.slice(0,90),coords:pcs});
+ }
+ }return s}
+try{let raw=localStorage.getItem(K);if(raw)S=normalize(JSON.parse(raw))||S;else{let old=oldKeys.map(x=>localStorage.getItem(x)).find(Boolean);if(old)S=normalize(JSON.parse(old))||S}if(!S.groups.length)init()}catch(e){init()}
+const migration=migrateLibraryNames();
+if(migration.changed){for(const pl of S.placements||[]){if(migration.remap.has(pl.libraryId))pl.libraryId=migration.remap.get(pl.libraryId);const entry=library.find(e=>e.id===pl.libraryId);if(entry)pl.name=entry.name}try{localStorage.setItem(LIB_KEY,JSON.stringify(library));localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){msg('자동 저장을 사용할 수 없어. JSON 파일로 저장해 줘.')}}
+function rebuild(){owners=new Map();for(const g of S.groups)for(const id of g.coords)owners.set(id,g)}
+function modeButtons(){for(const [id,v] of [['shiftToggle',shiftMode],['ctrlToggle',ctrlMode]]){$(id).classList.toggle('on',v);$(id).setAttribute('aria-pressed',String(v))}$('shiftToggle').textContent='Shift 토글: '+(shiftMode?'켜짐':'꺼짐');$('ctrlToggle').textContent='Ctrl 토글: '+(ctrlMode?'켜짐':'꺼짐');$('grid').style.touchAction=shiftMode?'none':'auto'}
+$('shiftToggle').onclick=()=>{shiftMode=!shiftMode;if(shiftMode)ctrlMode=false;modeButtons();msg('Shift 선택 '+(shiftMode?'켜짐':'꺼짐'))};$('ctrlToggle').onclick=()=>{ctrlMode=!ctrlMode;if(ctrlMode)shiftMode=false;modeButtons();msg('Ctrl 지정 '+(ctrlMode?'켜짐':'꺼짐'))};
+function selectionText(){const count=selected.size;$('selection').textContent=partial?`Ctrl 지정: ${parse(partial).map(x=>x+1).join('행 ')}열`:count?`선택 ${count}칸`:active?`선택한 병합 영역 ${active.coords.length}칸`:'선택한 칸 없음';$('text').value=active?.text||''}
+function shade(hex){return hex+'66'}
+function paintUI(){for(const [id,el] of mapEls){el.classList.toggle('selected',selected.has(id));el.classList.toggle('target',partial===id)}selectionText()}
+function rowStyle(el,r,c,g){const id=coord(r,c),t=S.tiles[id]||'floor',wall=t==='wall',edge=wall?'#050505':'#ffffff';const neighbor=(rr,cc)=>rr>=0&&cc>=0&&rr<S.rows&&cc<S.cols?coord(rr,cc):null;const border=(rr,cc)=>{const nid=neighbor(rr,cc);return !nid||owners.get(nid)!==g|| (S.tiles[nid]||'floor')!==t};el.style.borderColor=edge;el.style.borderTopWidth=border(r-1,c)?'3px':'0';el.style.borderBottomWidth=border(r+1,c)?'3px':'0';el.style.borderLeftWidth=border(r,c-1)?'3px':'0';el.style.borderRightWidth=border(r,c+1)?'3px':'0'}
+function focusGroup(g){const aid=g.coords.slice().sort((a,b)=>{let p=parse(a),q=parse(b);return p[0]-q[0]||p[1]-q[1]})[0];const el=mapEls.get(aid)?.querySelector('.content');if(el){el.focus();let range=document.createRange();range.selectNodeContents(el);range.collapse(false);let sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}}
+function render(){rebuild();mapEls=new Map();const grid=$('grid');grid.style.gridTemplateColumns=`repeat(${S.cols},${S.size}px)`;grid.style.gridTemplateRows=`repeat(${S.rows},${S.size}px)`;grid.replaceChildren();$('cols').value=S.cols;$('rows').value=S.rows;$('size').value=S.size;$('sizeLabel').textContent=S.size+'px';const anchor=new Map();for(const g of S.groups){const a=g.coords.slice().sort((x,y)=>{let p=parse(x),q=parse(y);return p[0]-q[0]||p[1]-q[1]})[0];anchor.set(g,a)}
+for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++){const id=coord(r,c),g=owners.get(id),el=document.createElement('div'),isAnchor=anchor.get(g)===id;el.className='cell'+(isAnchor?' groupstart':' part');el.dataset.id=id;el.dataset.r=r;el.dataset.c=c;el.style.gridRow=String(r+1);el.style.gridColumn=String(c+1);rowStyle(el,r,c,g);
+const placement=(S.placements||[]).find(p=>p.coords.includes(id));
+if(placement){el.classList.add('structure');el.style.borderColor='#000';const n=(rr,cc)=>rr>=0&&cc>=0&&rr<S.rows&&cc<S.cols?coord(rr,cc):null;const edge=(rr,cc)=>!n(rr,cc)||!placement.coords.includes(n(rr,cc));el.style.borderTopWidth=edge(r-1,c)?'3px':'0';el.style.borderBottomWidth=edge(r+1,c)?'3px':'0';el.style.borderLeftWidth=edge(r,c-1)?'3px':'0';el.style.borderRightWidth=edge(r,c+1)?'3px':'0';
+const first=placement.coords.slice().sort((a,b)=>{const x=parse(a),y=parse(b);return x[0]-y[0]||x[1]-y[1]})[0];if(first===id){const label=document.createElement('span');label.className='structure-title';label.textContent=placement.name;el.append(label)}}
+const z=S.zones.find(z=>z.coords.includes(id));if(z){const zi=S.zones.indexOf(z),color=palette[zi%palette.length][1];const bg=document.createElement('span');bg.className='zone';bg.style.background=shade(color);el.append(bg)}
+if(isAnchor&&!g.coords.some(isStructureCell)){const text=document.createElement('div');text.className='content';text.contentEditable='true';text.spellcheck=false;text.textContent=g.text;text.setAttribute('role','textbox');text.addEventListener('focus',()=>{active=g;paintUI()});text.addEventListener('input',()=>{g.text=text.innerText.replace(/\r/g,'');save();$('text').value=g.text});text.addEventListener('blur',()=>{g.text=text.innerText.replace(/\r/g,'').replace(/\n$/,'');save()});el.append(text)}const ix=document.createElement('small');ix.className='index';ix.textContent=isAnchor?`${r+1},${c+1}`:'';el.append(ix);
+ el.addEventListener('pointerdown',e=>{lastClickedCellId=id;if(e.ctrlKey||ctrlMode){e.preventDefault();document.activeElement?.blur?.();partial=id;active=g;selected.clear();paintUI();msg(`${r+1}행 ${c+1}열 지정 · 부분해제, 타일 지정, 구역에서 제외 가능`);return}if(e.shiftKey||shiftMode){e.preventDefault();document.activeElement?.blur?.();partial=null;active=g;selected.clear();selected.add(id);lastClickedCellId=null;drag={pointer:e.pointerId,last:[r,c]};try{grid.setPointerCapture(e.pointerId)}catch(err){}paintUI();return}selected.clear();partial=null;active=g;paintUI()});el.addEventListener('click',e=>{if(e.ctrlKey||ctrlMode||e.shiftKey||shiftMode||drag)return;active=g;paintUI();if(!placement&&(!isAnchor||e.target!==el.querySelector('.content')))focusGroup(g)});grid.append(el);mapEls.set(id,el)}paintUI();renderZones();modeButtons();updateLibraryCount()}
+function addSelected(id){if(!owners.has(id))return;selected.add(id);paintUI()}
+function track(e){if(!drag||drag.pointer!==e.pointerId)return;const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.cell');if(!hit||!$('grid').contains(hit))return;const r=+hit.dataset.r,c=+hit.dataset.c,[pr,pc]=drag.last;const n=Math.max(Math.abs(r-pr),Math.abs(c-pc));for(let i=1;i<=Math.max(n,1);i++){const a=Math.round(pr+(r-pr)*i/Math.max(n,1)),b=Math.round(pc+(c-pc)*i/Math.max(n,1));addSelected(coord(a,b))}drag.last=[r,c]}
+window.addEventListener('pointermove',track);window.addEventListener('pointerup',e=>{if(!drag||drag.pointer!==e.pointerId)return;track(e);drag=null;paintUI();msg(`${selected.size}칸 선택 완료`)});window.addEventListener('pointercancel',()=>{drag=null;paintUI()});
+function isStructureCell(id){return (S.placements||[]).some(p=>p.coords.includes(id))}
+function editableGroups(){return [...new Set(selectionIds().filter(id=>!isStructureCell(id)).map(id=>owners.get(id)))].filter(g=>g&&!g.coords.some(isStructureCell))}
+function selectionIds(){return partial?[partial]:selected.size?[...selected]:active?active.coords:[]}
+function applyTile(type,ids){for(const id of ids)S.tiles[id]=type;save();for(const id of ids){const el=mapEls.get(id);if(el){let [r,c]=parse(id);rowStyle(el,r,c,owners.get(id))}} // 서로 이웃한 칸의 경계도 갱신
+for(const id of ids){let [r,c]=parse(id);for(const n of [coord(r-1,c),coord(r+1,c),coord(r,c-1),coord(r,c+1)]){let el=mapEls.get(n);if(el){let [a,b]=parse(n);rowStyle(el,a,b,owners.get(n))}}}}
+function tileClick(type){const chosen=selectionIds(),ids=chosen.filter(id=>!isStructureCell(id));if(ids.length){applyTile(type,ids);render();msg(`${ids.length}칸에 ${type==='wall'?'벽':'바닥'} 타일 적용 완료`+(ids.length<chosen.length?' · 구조물 칸은 제외됨':''))}else if(chosen.length){msg('구조물 칸에는 타일을 지정할 수 없어. 먼저 구조물 배치를 해제해 줘.')}modeButtons()}
+$('tileWall').onclick=()=>tileClick('wall');$('tileFloor').onclick=()=>tileClick('floor');
+function merge(){const ids=selectionIds();if(ids.some(isStructureCell)){msg('구조물이 배치된 칸은 병합할 수 없어. 먼저 구조물 배치를 해제해 줘.');return}if(ids.length<2){msg('병합할 칸들을 Shift로 선택해 줘.');return}const groups=[...new Set(ids.map(id=>owners.get(id)))];const covered=[...new Set(groups.flatMap(g=>g.coords))];const chunks=components(covered),remove=new Set(groups);S.groups=S.groups.filter(g=>!remove.has(g));for(const ch of chunks){const involved=groups.filter(g=>g.coords.some(id=>ch.includes(id))),texts=involved.map(g=>g.text).filter(Boolean),name=texts.length===1?texts[0]:[...new Set(texts)].join(' / ');S.groups.push(makeGroup(ch,name))}active=null;partial=null;selected.clear();save();render();msg(`${covered.length}칸 병합 완료 · 선택한 비직사각형 형태 유지`)}$('merge').onclick=merge;
+function split(){const ids=selectionIds();if(ids.some(isStructureCell)){msg('구조물이 배치된 칸은 병합 해제할 수 없어. 먼저 구조물 배치를 해제해 줘.');return}const groups=[...new Set(ids.map(id=>owners.get(id)))].filter(g=>g&&g.coords.length>1);if(!groups.length){msg('해제할 병합 영역을 지정해 줘.');return}const rm=new Set(groups);S.groups=S.groups.filter(g=>!rm.has(g));for(const g of groups)for(const id of g.coords){S.groups.push(makeGroup([id],g.text))}active=null;partial=null;selected.clear();save();render();msg(`병합된 영역 ${groups.length}개 동시 해제 완료`)}$('split').onclick=split;
+function partialSplit(){if(!partial){msg('Ctrl 클릭이나 Ctrl 토글로 분리할 한 칸을 먼저 지정해 줘.');return}const g=owners.get(partial);if(isStructureCell(partial)||g.coords.some(isStructureCell)){msg('구조물 칸은 부분해제할 수 없어. 먼저 구조물 배치를 해제해 줘.');return}if(g.coords.length===1){msg('이미 독립된 칸이야.');return}S.groups=S.groups.filter(a=>a!==g);const rest=g.coords.filter(id=>id!==partial);for(const part of components(rest))S.groups.push(makeGroup(part,g.text));const [r,c]=parse(partial);S.groups.push(blank(r,c));active=null;partial=null;selected.clear();save();render();msg(`${r+1}행 ${c+1}열만 부분해제 완료 · 다른 타일/구역 설정은 유지`)}$('partialSplit').onclick=partialSplit;
+$('apply').onclick=()=>{let groups=editableGroups();if(!groups.length){msg('글자를 변경할 일반 칸을 선택해 줘. 구조물이 배치된 칸은 먼저 배치를 해제해 줘.');return}for(const g of groups)g.text=$('text').value;save();render();msg(`${groups.length}개 영역 글자 적용 완료`)};$('clearText').onclick=()=>{const groups=editableGroups();if(!groups.length){msg('글자를 해제할 일반 칸을 선택해 줘. 구조물 칸에는 적용되지 않아.');return}for(const g of groups)g.text='';$('text').value='';save();render();msg(`${groups.length}개 영역의 글자를 해제했어.`)};$('text').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('apply').click()}});
+function renderZones(){ $('addZone').disabled=S.zones.length>=9; $('addZone').title=S.zones.length>=9?'최대 9개 구역까지 생성 가능':'';const list=$('zoneList');list.replaceChildren();S.zones.forEach((z,i)=>{const row=document.createElement('div');row.className='zone-row';const num=document.createElement('strong');num.className='zone-num';num.textContent=`${i+1}번`;const sw=document.createElement('span');sw.className='zone-color';sw.style.background=palette[i%palette.length][1];sw.title=palette[i%palette.length][0];const label=document.createElement('span');label.className='small';label.textContent=`${palette[i%palette.length][0]} · ${z.coords.length}칸`;const inp=document.createElement('input');inp.placeholder='구역 명칭 (예: 침실, 욕실)';inp.value=z.name;inp.setAttribute('aria-label',`${i+1}번 구역 이름`);inp.addEventListener('input',()=>{z.name=inp.value;save()});const del=document.createElement('button');del.className='danger';del.textContent='구역 삭제';del.onclick=()=>{S.zones.splice(i,1);save();render();msg('구역 삭제 완료 · 번호와 색상 자동 재정렬')};row.append(num,sw,inp,label,del);list.append(row)});if(!S.zones.length){const p=document.createElement('p');p.textContent='아직 지정한 구역이 없어. Shift로 칸을 선택하고 구역추가를 눌러 줘.';list.append(p)}}
+$('addZone').onclick=()=>{if(S.zones.length>=9){msg('구역은 최대 9개까지만 만들 수 있어.');return}const ids=selectionIds();if(!ids.length){msg('먼저 Shift 드래그로 구역에 포함할 칸을 선택해 줘.');return}const chosen=new Set(ids);for(const zone of S.zones)zone.coords=zone.coords.filter(id=>!chosen.has(id));S.zones=S.zones.filter(z=>z.coords.length);S.zones.push({name:'',coords:[...chosen]});active=null;partial=null;selected.clear();save();render();msg(`${S.zones.length}번 구역 추가 · 아래 목록에서 이름을 입력해 줘.`)};
+$('excludeZone').onclick=()=>{const ids=selectionIds();if(!ids.length){msg('Ctrl 클릭으로 제외할 칸을 지정하거나 Shift로 범위를 선택해 줘.');return}const chosen=new Set(ids);let removed=0;for(const zone of S.zones){const before=zone.coords.length;zone.coords=zone.coords.filter(id=>!chosen.has(id));removed+=before-zone.coords.length}S.zones=S.zones.filter(z=>z.coords.length);selected.clear();partial=null;active=null;save();render();msg(`구역에서 ${removed}칸 제외 완료 · 빈 구역은 자동 삭제`)};
+function hasContentToLose(cols,rows){
+  if(cols>=S.cols&&rows>=S.rows)return false;
+  const outside=id=>{const [r,c]=parse(id);return r>=rows||c>=cols};
+  if(S.groups.some(g=>g.coords.some(outside)&&(g.text.trim()||g.coords.length>1)))return true;
+  if(Object.entries(S.tiles).some(([id,t])=>outside(id)&&(t==='wall'||t==='floor')))return true;
+  if(S.zones.some(z=>z.coords.some(outside)))return true;
+  if((S.placements||[]).some(p=>p.coords.some(outside)))return true;
+  return false;
+}
+let pendingResize=null;
+function closeResizeDialog(){ $('resizeDialog').hidden=true; pendingResize=null; }
+function applyResize(cols,rows){const next=normalize({...S,cols,rows});if(!next){msg('격자 변경 실패');return}S=next;active=null;partial=null;selected.clear();save();render();msg(`${cols}×${rows}칸으로 변경 완료`)}
+function resize(){const cols=+$('cols').value,rows=+$('rows').value;if(!Number.isInteger(cols)||!Number.isInteger(rows)||cols<1||cols>40||rows<1||rows>30){msg('가로 1~40칸, 세로 1~30칸 범위로 설정해 줘.');return}
+ if(hasContentToLose(cols,rows)&&localStorage.getItem(skipKey)!=='1'){pendingResize={cols,rows};$('skipResizeWarning').checked=false;$('resizeDialog').hidden=false;$('resizeYes').focus();return}
+ applyResize(cols,rows)}
+$('resizeYes').onclick=()=>{if(!pendingResize)return;const {cols,rows}=pendingResize;if($('skipResizeWarning').checked)try{localStorage.setItem(skipKey,'1')}catch(e){}closeResizeDialog();applyResize(cols,rows)};
+$('resizeNo').onclick=()=>{closeResizeDialog();$('cols').value=S.cols;$('rows').value=S.rows;msg('격자 축소 취소')};
+$('resizeDialog').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('resizeDialog').hidden){e.preventDefault();$('resizeNo').click()}});
+$('resize').onclick=resize;for(const id of ['cols','rows'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')resize()});
+$('size').oninput=e=>{S.size=+e.target.value;$('sizeLabel').textContent=S.size+'px';$('grid').style.gridTemplateColumns=`repeat(${S.cols},${S.size}px)`;$('grid').style.gridTemplateRows=`repeat(${S.rows},${S.size}px)`;save()};
+$('reset').onclick=()=>{if(!confirm('현재 격자 크기는 유지하고 병합·글자·타일·구역·배치된 구조물을 전부 초기화할까? (라이브러리에 저장된 구조물은 유지돼.)'))return;init();active=null;partial=null;lastClickedCellId=null;drag=null;selected.clear();shiftMode=false;ctrlMode=false;closeResizeDialog();closeImportDialog();$('codePanel').hidden=true;save();render();msg(`초기화 완료 · 격자 ${S.cols}×${S.rows} 유지, 라이브러리 ${library.length}개 보존`)};
+function runs(ids){const rows=new Map();for(const id of ids){const [r,c]=parse(id);if(!rows.has(r))rows.set(r,[]);rows.get(r).push(c)}const result=[];for(const [r,cs] of [...rows].sort((a,b)=>a[0]-b[0])){cs.sort((a,b)=>a-b);let start=cs[0],end=cs[0];for(let i=1;i<=cs.length;i++){if(i<cs.length&&cs[i]===end+1){end=cs[i];continue}result.push(`${r+1}행 ${start+1}${end>start?'~'+(end+1):''}열`);start=cs[i];end=cs[i]}}return result.join(', ')}
+function dataText(){const out=[`공간 배치 지도 · ${S.cols}열×${S.rows}행`,'좌표 기준: (행, 열), 북서쪽=(1,1), 위=북쪽, 아래=남쪽.','미지정 타일=바닥; 빈칸=가구·시설 없음.'];const structureCells=new Set((S.placements||[]).flatMap(p=>p.coords));const walls=Object.entries(S.tiles).filter(([id,t])=>t==='wall'&&!structureCells.has(id)).map(([id])=>id);out.push('벽 타일: '+(walls.length?runs(walls):'없음 (전부 바닥)'));for(const g of S.groups.filter(g=>g.text)){const free=g.coords.filter(id=>!structureCells.has(id));if(free.length)out.push(`기록 "${g.text}": ${runs(free)}`)}for(const p of S.placements||[])out.push(`저장된 구조물 \"${p.name}\": ${runs(p.coords)} (내부 배치는 별도 유저노트/라이브러리)`);out.push('구역:');for(let i=0;i<S.zones.length;i++)out.push(`${i+1}번 ${zname(i)}: ${runs(S.zones[i].coords)}`);return out.join('\n')}
+function zname(i){return S.zones[i].name||'(미명명 구역)'}
+$('copy').onclick=async()=>{const t=dataText();try{await navigator.clipboard.writeText(t);msg('AI용 압축 설정을 복사했어.')}catch(e){const tArea=document.createElement('textarea');tArea.value=t;document.body.append(tArea);tArea.select();const ok=document.execCommand('copy');tArea.remove();msg(ok?'복사 완료':'클립보드 권한이 없어. 저장 기능을 이용해 줘.')}};
+// 텍스트로 복사 가능한 간결한 저장 코드: DHG2.G (gzip) / DHG2.U (무압축 호환)
+// JSON 파일 저장 및 AI용 설명 복사는 기존대로 별도로 유지한다.
+const CODE_PREFIX='DHG2',CODE_FORMAT='DUMP-HOUSE-GRID',CODE_VERSION=1;
+const indexOfCell=id=>{const [r,c]=parse(id);return r*S.cols+c};
+const cellIdFromIndex=(n,cols)=>coord(Math.floor(n/cols),n%cols);
+function packedState(){
+  return [3,S.cols,S.rows,S.size,
+    S.groups.map(g=>[g.text,g.coords.map(indexOfCell)]),
+    Object.entries(S.tiles).map(([id,t])=>[indexOfCell(id),t==='wall'?1:0]),
+    S.zones.map(z=>[z.name,z.coords.map(indexOfCell)]),
+    (S.placements||[]).map(p=>[p.id,p.libraryId,p.name,p.coords.map(indexOfCell)])];
+}
+function b64url(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function fromB64url(data){if(!/^[A-Za-z0-9_-]+$/.test(data))throw new Error('코드에 허용되지 않는 문자가 있음');const base=data.replace(/-/g,'+').replace(/_/g,'/');const decoded=atob(base+'='.repeat((4-base.length%4)%4));return Uint8Array.from(decoded,c=>c.charCodeAt(0))}
+async function compressBytes(bytes){if(typeof CompressionStream!=='function')return {flag:'U',bytes};const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));return {flag:'G',bytes:new Uint8Array(await new Response(stream).arrayBuffer())}}
+async function decompressBytes(bytes,flag){if(flag==='U')return bytes;if(flag!=='G')throw new Error('알 수 없는 압축 방식');if(typeof DecompressionStream!=='function')throw new Error('이 브라우저는 압축 코드 해제를 지원하지 않아. 최신 Chrome/Edge를 사용해 줘.');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(stream).arrayBuffer())}
+async function exportCode(){const raw=new TextEncoder().encode(JSON.stringify(packedState()));const {flag,bytes}=await compressBytes(raw);return CODE_PREFIX+'.'+flag+'.'+b64url(bytes)}
+function unpackPacked(p){
+ if(!Array.isArray(p)||![7,8].includes(p.length)||![2,3].includes(p[0])||!Number.isInteger(p[1])||!Number.isInteger(p[2])||p[1]<1||p[1]>40||p[2]<1||p[2]>30)throw new Error('지원하지 않는 배치 코드');
+ const [,cols,rows,size,rawGroups,rawTiles,rawZones,rawPlacements=[]]=p,total=cols*rows;
+ const toIds=arr=>{if(!Array.isArray(arr))throw new Error('좌표 목록이 잘못됨');return arr.map(n=>{if(!Number.isInteger(n)||n<0||n>=total)throw new Error('좌표가 범위를 벗어남');return cellIdFromIndex(n,cols)})};
+ if(!Array.isArray(rawGroups)||!Array.isArray(rawTiles)||!Array.isArray(rawZones)||rawZones.length>9)throw new Error('배치 데이터가 잘못됨');
+ const groups=rawGroups.map(g=>{if(!Array.isArray(g)||g.length!==2||typeof g[0]!=='string')throw new Error('병합 데이터가 잘못됨');return {text:g[0],coords:toIds(g[1])}});
+ const tiles={};for(const t of rawTiles){if(!Array.isArray(t)||t.length!==2||![0,1].includes(t[1]))throw new Error('타일 데이터가 잘못됨');const id=toIds([t[0]])[0];if(Object.hasOwn(tiles,id))throw new Error('중복된 타일 좌표');tiles[id]=t[1]?'wall':'floor'}
+ const zones=rawZones.map(z=>{if(!Array.isArray(z)||z.length!==2||typeof z[0]!=='string')throw new Error('구역 데이터가 잘못됨');return {name:z[0],coords:toIds(z[1])}});
+ const placements=rawPlacements.map(v=>{if(!Array.isArray(v)||v.length!==4||v.slice(0,3).some(x=>typeof x!=='string'))throw new Error('구조물 배치 코드 오류');return {id:v[0],libraryId:v[1],name:v[2],coords:toIds(v[3])}});
+ return {cols,rows,size,groups,tiles,zones,placements};
+}
+function strictRestore(input){
+ if(!input||!Array.isArray(input.groups)&&!Array.isArray(input.cells))throw new Error('병합 데이터가 없음');
+ if(input.format!==undefined&&(input.format!==CODE_FORMAT||input.version!==CODE_VERSION))throw new Error('지원하지 않는 JSON 버전');
+ if(Array.isArray(input.groups)){
+  const seen=new Set();
+  for(const group of input.groups){if(!Array.isArray(group.coords))throw new Error('병합 좌표가 올바르지 않음');for(const id of group.coords){if(typeof id!=='string'||!/^(0|[1-9]\d*),(0|[1-9]\d*)$/.test(id))throw new Error('좌표 형식 오류');const [r,c]=parse(id);if(r<0||c<0||r>=input.rows||c>=input.cols||seen.has(id))throw new Error('겹치거나 범위를 벗어난 좌표');seen.add(id)}}
+  if(seen.size!==input.cols*input.rows)throw new Error('누락된 칸이 있는 코드');
+ }
+ if(input.zones?.length>9)throw new Error('구역은 최대 9개까지 지원');
+ const restored=normalize(input);
+ if(!restored)throw new Error('격자 크기 또는 좌표가 잘못됨');
+ if(Array.isArray(input.placements)){
+ const usedPlacement=new Set();for(const p of input.placements){if(!Array.isArray(p.coords)||typeof p.name!=='string')throw new Error('구조물 배치 형식 오류');for(const id of p.coords){if(!/^(0|[1-9]\d*),(0|[1-9]\d*)$/.test(id)||!restored.groups.some(g=>g.coords.includes(id))||usedPlacement.has(id))throw new Error('잘못되거나 겹친 구조물 배치');usedPlacement.add(id)}}
+ }
+ return restored;
+}
+async function importCode(str){
+ if(str.startsWith(CODE_PREFIX+'.')){
+  const parts=str.split('.');if(parts.length!==3)throw new Error('저장 코드 형식이 잘못됨');
+  const bytes=fromB64url(parts[2]);
+  const raw=await decompressBytes(bytes,parts[1]);
+  return strictRestore(unpackPacked(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw))));
+ }
+ // 과거 버전에서 사용한 JSON 코드를 붙여넣어도 지원한다.
+ return strictRestore(JSON.parse(str));
+}
+async function codePanel(mode){
+ $('codePanel').hidden=false;$('codePanel').dataset.mode=mode;
+ $('codePanelTitle').textContent=mode==='save'?'코드 저장 · 압축 문자열':'코드 불러오기 · 배치 복원';
+ $('codeHelp').textContent=mode==='save'?'아래 한 줄 코드를 복사해 보관해. 병합, 타일, 글자, 구역과 격자 크기를 모두 포함해.':'저장된 DHG2 코드를 붙여넣고 불러오기 적용을 누르면 전체 배치가 복원돼. 이전 버전의 JSON 코드도 사용 가능해.';
+ $('codeArea').value=mode==='save'?'코드 생성 중…':'';
+ $('codeApply').hidden=mode==='save';$('codeCopy').hidden=mode!=='save';$('codeCopy').disabled=mode==='save';$('codeStatus').textContent='';
+ $('codePanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ if(mode==='save')try{const v=await exportCode();if($('codePanel').dataset.mode!=='save')return;$('codeArea').value=v;$('codeCopy').disabled=false;$('codeArea').focus();$('codeArea').select();$('codeStatus').textContent=`코드 생성 완료 · ${v.length}자`;}catch(e){$('codeArea').value='';$('codeStatus').textContent='생성 실패: '+e.message}
+ else{$('codeArea').focus()}
+}
+$('codeSave').onclick=()=>codePanel('save');$('codeLoad').onclick=()=>codePanel('load');
+$('codeClose').onclick=()=>{$('codePanel').hidden=true};
+$('codeCopy').onclick=async()=>{const value=$('codeArea').value;try{await navigator.clipboard.writeText(value);$('codeStatus').textContent='복사 완료';}catch(e){$('codeArea').focus();$('codeArea').select();try{const ok=document.execCommand('copy');$('codeStatus').textContent=ok?'복사 완료':'전체 선택했어. Ctrl+C로 복사해 줘.'}catch(e){$('codeStatus').textContent='전체 선택했어. Ctrl+C로 복사해 줘.'}}};
+let pendingImport=null;
+function closeImportDialog(){ $('importDialog').hidden=true;pendingImport=null; }
+$('importNo').onclick=()=>{closeImportDialog();$('codeStatus').textContent='불러오기를 취소했어. 기존 배치는 그대로 유지돼.'};
+$('importYes').onclick=()=>{
+ if(!pendingImport)return;
+ const restored=pendingImport;
+ closeImportDialog();S=restored;active=null;partial=null;lastClickedCellId=null;selected.clear();shiftMode=false;ctrlMode=false;save();render();$('codePanel').hidden=true;
+ msg(`코드 불러오기 완료 · ${S.cols}×${S.rows}칸, 구역 ${S.zones.length}개 복원`);
+};
+$('importDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('importNo').click()}});
+$('codeApply').onclick=async()=>{
+ const str=$('codeArea').value.trim();if(!str){$('codeStatus').textContent='코드를 먼저 입력해 줘.';return}
+ $('codeApply').disabled=true;$('codeStatus').textContent='불러오는 중…';let restored;
+ try{restored=await importCode(str)}catch(e){$('codeStatus').textContent='불러오기 실패: '+e.message;$('codeApply').disabled=false;return}
+ $('codeApply').disabled=false;
+ pendingImport=restored;
+ $('codeStatus').textContent='코드 검사 통과 · 확인 버튼을 누르면 배치를 복원해.';
+ $('importDialog').hidden=false;$('importYes').focus();
+};
+
+// --- 구조물 라이브러리 / 읽기 전용 미리보기 / 단순 참조 배치 ---
+let libraryMode='browse',previewEntry=null;
+function entryById(id){return library.find(e=>e.id===id)}
+function entryByName(name){return library.find(e=>e.name===name)}
+function openLibrary(mode='browse'){
+ libraryMode=mode;$('libraryDialog').hidden=false;
+ $('libraryDialogTitle').textContent=mode==='place'?'선택 영역에 구조 배치':'구조물 라이브러리';
+ $('libraryDialogHint').textContent=mode==='place'?'아래 구조물의 배치 버튼을 누르면 선택한 칸에 이름만 표시해. 내부 데이터는 지도 코드에 포함되지 않아.':'저장된 내부 배치를 살펴보거나 편집기로 불러올 수 있어.';
+ renderLibraryList();
+}
+function closeLibrary(){$('libraryDialog').hidden=true}
+$('libraryOpen').onclick=()=>openLibrary();
+$('libraryPlace').onclick=()=>{if(!selectionIds().length){msg('먼저 구조물을 배치할 칸이나 병합 영역을 선택해 줘.');return}openLibrary('place')};
+$('libraryClose').onclick=closeLibrary;
+function renderLibraryList(){
+ const list=$('libraryList');list.replaceChildren();
+ if(!library.length){const p=document.createElement('p');p.textContent='저장된 구조가 없어. 먼저 「현재 구조 저장」으로 라이브러리에 추가해 줘.';list.append(p);return}
+ for(const e of library){const card=document.createElement('div');card.className='library-item';const info=document.createElement('div');info.className='info';const title=document.createElement('strong');title.textContent=e.name;const detail=document.createElement('p');detail.textContent=`${e.state.cols}×${e.state.rows}칸 · ${e.description||'설명 없음'}`;info.append(title,detail);
+ const buttons=document.createElement('div');buttons.className='buttons';
+ const makeBtn=(name,action,cls='')=>{const b=document.createElement('button');b.textContent=name;b.className=cls;b.onclick=action;buttons.append(b)};
+ makeBtn('살펴보기',()=>openPreview(e));
+ makeBtn('편집기로 불러오기',()=>{if(!confirm(`「${e.name}」의 내부 배치로 현재 편집기를 교체할까?`))return;const restored=normalize(e.state);if(!restored){msg('저장 구조 데이터가 잘못됨');return}S=restored;active=null;partial=null;lastClickedCellId=null;selected.clear();save();closeLibrary();render();msg(`「${e.name}」 편집기로 불러오기 완료`)});
+ makeBtn('선택 영역에 배치',()=>placeEntry(e),'primary');
+ makeBtn('삭제',()=>{if(!confirm(`라이브러리에서 「${e.name}」을 삭제할까? 기존 지도에 표시된 이름은 그대로 유지되지만 내부 미리보기는 사용할 수 없어.`))return;library=library.filter(x=>x.id!==e.id);saveLibrary();renderLibraryList();msg(`「${e.name}」 라이브러리에서 삭제했어.`)},'danger');
+ card.append(info,buttons);list.append(card)}
+}
+function syncSaveMode(){const overwrite=$('structureOverwrite').checked;$('overwriteSelectRow').hidden=!overwrite;$('structureName').readOnly=overwrite;
+ if(overwrite){const e=entryById($('structureExisting').value)||library[0];if(e){$('structureExisting').value=e.id;$('structureName').value=e.name;$('structureDescription').value=e.description||''}}else{$('structureName').readOnly=false}}
+$('structureNew').onchange=syncSaveMode;$('structureOverwrite').onchange=syncSaveMode;
+$('structureExisting').onchange=syncSaveMode;
+$('librarySave').onclick=()=>{const sel=$('structureExisting');sel.replaceChildren();for(const e of library){const op=document.createElement('option');op.value=e.id;op.textContent=e.name;sel.append(op)}
+ $('structureNew').checked=true;$('structureOverwrite').disabled=!library.length;$('structureName').value='';$('structureDescription').value='';syncSaveMode();$('structureSaveDialog').hidden=false;$('structureName').focus()};
+$('structureSaveNo').onclick=()=>{$('structureSaveDialog').hidden=true};
+$('structureSaveYes').onclick=()=>{if((S.placements||[]).length){msg('라이브러리 구조물이 포함된 지도는 다른 라이브러리 구조물로 저장할 수 없어. 지도는 JSON이나 코드로 저장하고, 구조물 저장은 배치 없는 도면에서 진행해 줘.');return}const overwrite=$('structureOverwrite').checked, name=$('structureName').value.trim(),description=$('structureDescription').value.trim();
+ if(!name){$('structureName').focus();msg('구조물 이름을 입력해 줘.');return}
+ if(overwrite){const original=entryById($('structureExisting').value);if(!original){msg('덮어쓸 라이브러리 항목이 없어.');return}
+  if(!confirm(`「${original.name}」의 기존 내부 구조와 설명을 현재 편집 내용으로 덮어쓸까?`))return;
+  const backup=structuredClone(original);original.state=structuredClone(S);original.description=description;
+  if(!saveLibrary()){Object.assign(original,backup);return}
+  $('structureSaveDialog').hidden=true;msg(`「${name}」 기존 저장 덮어쓰기 완료 · ${S.cols}×${S.rows}칸`);return
+ }
+ if(entryByName(name)){msg(`「${name}」은 이미 사용 중인 이름(ID)이야. 다른 이름을 쓰거나 「기존 저장에 덮어쓰기」를 선택해 줘.`);$('structureName').focus();return}
+ const e={id:name,name,description,state:structuredClone(S)};library.push(e);if(!saveLibrary()){library.pop();return}$('structureSaveDialog').hidden=true;msg(`「${name}」 라이브러리에 신규 저장 완료 · ${S.cols}×${S.rows}칸`)};
+function clearPlacementCells(ids){
+ const taken=new Set(ids),updated=[];
+ // 겹치는 병합 영역은 해당 칸만 완전 분리하고, 잔여 부분은 연결 모양을 보존.
+ for(const g of S.groups){const included=g.coords.filter(id=>taken.has(id));if(!included.length){updated.push(g);continue}
+  const remaining=g.coords.filter(id=>!taken.has(id));for(const component of components(remaining))updated.push(makeGroup(component,g.text));
+  for(const id of included)updated.push(makeGroup([id],''));
+ }
+ S.groups=updated;
+ for(const id of ids)delete S.tiles[id]; // 기본 바닥 타일로 복귀
+ // S.zones는 수정하지 않는다.
+}
+function placeEntry(e){const ids=selectionIds();if(!ids.length){closeLibrary();msg('먼저 칸을 선택해 줘.');return}
+ const chosen=new Set(ids),overlaps=(S.placements||[]).filter(p=>p.coords.some(id=>chosen.has(id)));
+ // 기존 구조물과 한 칸이라도 겹치면 기존 객체 전체를 제거한 뒤 새 구조물로 교체한다.
+ // 나머지 칸에 잘린 구조물 조각을 남기지 않는다.
+ S.placements=(S.placements||[]).filter(p=>!overlaps.includes(p));
+ clearPlacementCells(ids);
+ S.placements.push({id:newId(),libraryId:e.id,name:e.name,coords:[...chosen]});active=null;partial=null;selected.clear();save();closeLibrary();render();msg(`「${e.name}」 배치 완료 · ${ids.length}칸 · 원래 글자/타일 제거, 구역 유지`)}
+function selectedPlacements(){const ids=new Set(selected.size?[...selected]:partial?[partial]:lastClickedCellId?[lastClickedCellId]:selectionIds());return (S.placements||[]).filter(p=>p.coords.some(id=>ids.has(id)))}
+$('libraryRemove').onclick=()=>{const matches=selectedPlacements();if(!matches.length){msg('배치 해제할 구조물을 먼저 선택해 줘.');return}const gone=new Set(matches.map(x=>x.id));S.placements=S.placements.filter(p=>!gone.has(p.id));selected.clear();partial=null;active=null;save();render();msg(`구조물 ${matches.length}개 배치 해제 · 비워졌던 칸은 기본 바닥 상태야.`)};
+$('libraryInspect').onclick=()=>{const matches=selectedPlacements();if(!matches.length){msg('지도에서 저장된 구조물의 칸을 먼저 선택해 줘.');return}const p=matches[0],e=entryById(p.libraryId);if(!e){msg(`「${p.name}」의 내부 구조를 라이브러리에서 찾을 수 없어. 이름과 위치는 지도에 유지돼.`);return}openPreview(e)};
+function openPreview(e){previewEntry=e;$('structurePreviewDialog').hidden=false;$('structurePreviewTitle').textContent=`${e.name} · 내부 구조 (읽기 전용)`;$('structurePreviewInfo').textContent=e.description||'설명 없음';renderPreview();}
+function renderPreview(){if(!previewEntry)return;const st=normalize(previewEntry.state),n=+$('previewSize').value,grid=$('structurePreviewGrid');if(!st)return;grid.replaceChildren();grid.style.gridTemplateColumns=`repeat(${st.cols},${n}px)`;grid.style.gridTemplateRows=`repeat(${st.rows},${n}px)`;$('previewScale').textContent=n+'px';
+ const owner=new Map(),anchor=new Map();for(const g of st.groups){for(const id of g.coords)owner.set(id,g);anchor.set(g,g.coords.slice().sort((a,b)=>{const p=parse(a),q=parse(b);return p[0]-q[0]||p[1]-q[1]})[0])}
+ for(let r=0;r<st.rows;r++)for(let c=0;c<st.cols;c++){const id=coord(r,c),g=owner.get(id),t=st.tiles[id]||'floor',el=document.createElement('div');el.className='preview-cell';el.style.gridColumn=c+1;el.style.gridRow=r+1;const edge=t==='wall'?'#050505':'#fff';el.style.borderColor=edge;for(const [side,rr,cc] of [['Top',r-1,c],['Bottom',r+1,c],['Left',r,c-1],['Right',r,c+1]]){const nid=rr>=0&&cc>=0&&rr<st.rows&&cc<st.cols?coord(rr,cc):null;el.style['border'+side+'Width']=(!nid||owner.get(nid)!==g||(st.tiles[nid]||'floor')!==t)?'3px':'0'}
+ const pl=(st.placements||[]).find(p=>p.coords.includes(id));if(pl){el.style.background='#fff';el.style.color='#000';el.style.borderColor='#000';for(const [side,rr,cc] of [['Top',r-1,c],['Bottom',r+1,c],['Left',r,c-1],['Right',r,c+1]]){const nid=rr>=0&&cc>=0&&rr<st.rows&&cc<st.cols?coord(rr,cc):null;el.style['border'+side+'Width']=(!nid||!pl.coords.includes(nid))?'3px':'0'}}
+ else {const z=st.zones.find(z=>z.coords.includes(id));if(z){const shade=document.createElement('span');shade.className='preview-zone';shade.style.background=palette[st.zones.indexOf(z)][1]+'66';el.append(shade)}}
+ let label='';if(pl){const first=pl.coords.slice().sort((a,b)=>{const p=parse(a),q=parse(b);return p[0]-q[0]||p[1]-q[1]})[0];if(first===id)label=pl.name}else if(anchor.get(g)===id)label=g.text;
+ if(label){const span=document.createElement('span');span.className='preview-label';span.textContent=label;el.append(span)}grid.append(el)}
+ $('structurePreviewZones').textContent='구역: '+(st.zones.length?st.zones.map((z,i)=>`${i+1}번 ${z.name||'(이름 없음)'}`).join(' · '):'없음');
+}
+$('previewSize').oninput=renderPreview;
+$('structurePreviewClose').onclick=()=>{$('structurePreviewDialog').hidden=true;previewEntry=null};
+function libraryDependencyBundle(map){const need=new Map(),visiting=new Set();function visit(id){if(need.has(id)||visiting.has(id))return;const e=entryById(id);if(!e)return;visiting.add(id);need.set(id,structuredClone(e));for(const p of e.state.placements||[])if(p.libraryId)visit(p.libraryId);visiting.delete(id)}for(const p of map.placements||[])if(p.libraryId)visit(p.libraryId);return [...need.values()]}
+function exportBundle(){return {format:'DUMP-HOUSE-BUNDLE',version:1,map:structuredClone(S),library:libraryDependencyBundle(S)}}
+function importBundle(raw){if(!raw||raw.format!=='DUMP-HOUSE-BUNDLE'||raw.version!==1||!raw.map||!Array.isArray(raw.library))throw new Error('지원하지 않는 묶음 JSON 형식');
+ if(raw.library.length>1000)throw new Error('라이브러리 항목이 너무 많아');
+ const imported=raw.library.map(e=>{if(!e||typeof e.id!=='string'||typeof e.name!=='string'||typeof e.description!=='string'||!e.state)throw new Error('잘못된 구조물 라이브러리 항목');return {id:e.id,name:e.name,description:e.description,state:strictRestore(e.state)}});
+ const map=strictRestore(raw.map),incomingIds=new Set(),remap=new Map(),insertions=[],reserved=new Set(library.map(e=>e.name));
+ for(const e of imported){if(incomingIds.has(e.id))throw new Error('라이브러리 ID 중복');incomingIds.add(e.id);
+  const prior=entryByName(e.name);if(prior&&JSON.stringify(prior.state)===JSON.stringify(e.state)&&prior.description===e.description){remap.set(e.id,prior.id);continue}
+  const base=e.name;let name=base,n=2;while(reserved.has(name))name=base+' ('+(n++)+')';reserved.add(name);
+  remap.set(e.id,name);insertions.push({...e,id:name,name});
+ }
+ function relink(st){for(const p of st.placements||[]){if(remap.has(p.libraryId)){p.libraryId=remap.get(p.libraryId);p.name=p.libraryId}}}
+ relink(map);for(const e of insertions)relink(e.state);
+ return {map,insertions};
+}
+function applyBundle(parsed){const copy=structuredClone(library);library.push(...parsed.insertions);if(!saveLibrary()){library=copy;return false}S=parsed.map;active=null;partial=null;lastClickedCellId=null;selected.clear();shiftMode=false;ctrlMode=false;save();render();msg(`묶음 JSON 불러오기 완료 · 라이브러리 ${parsed.insertions.length}개 추가`);return true}
+
+$('save').onclick=()=>{const bundle=exportBundle();const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));a.href=url;a.download='공간배치_지도_구조물묶음.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);msg(`묶음 JSON 저장 완료 · 사용 구조물 ${bundle.library.length}개 포함`)};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(raw.format==='DUMP-HOUSE-BUNDLE'){const parsed=importBundle(raw);if(!confirm(`지도 및 포함된 구조물 ${parsed.insertions.length}개를 불러올까? 현재 편집 중인 배치는 교체돼.`))return;applyBundle(parsed)}else {const st=strictRestore(raw);if(!confirm('기존 형식의 JSON 배치로 현재 지도를 교체할까?'))return;S=st;active=null;partial=null;lastClickedCellId=null;selected.clear();save();render();msg('기존 JSON 배치 불러오기 완료')}}catch(err){msg('JSON 불러오기 실패: '+err.message)}finally{e.target.value=''}};
+render();modeButtons();msg('준비 완료 · Shift로 선택 → 타일 적용/구역추가 · Ctrl로 개별 칸 지정');
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const figure=(before,after,cap)=>`<figure class="guide-figure"><div class="guide-side"><div><div class="guide-tag">${before[0]}</div><div class="guide-tiles">${before[1]}</div></div>${after?`<div><div class="guide-tag">${after[0]}</div><div class="guide-tiles">${after[1]}</div></div>`:''}</div><figcaption>${cap}</figcaption></figure>`;
+const cells=(classes=[],labels={})=>Array.from({length:15},(_,i)=>`<span class="${classes[i]||''}">${labels[i]||''}</span>`).join('');
+const chapters=[
+ {title:'빠른 시작 · 1분 실습',content:()=>`<h3>1분 만에 벽과 문 만들어 보기</h3><p>먼저 아래 순서대로 연습하면 편집기의 핵심 개념을 익힐 수 있어. <b>실습은 현재 지도에 자동 적용되지 않아.</b> 실제 편집하려면 설명서를 닫고 따라 해 줘. <b>크기 감각을 위한 임의 기준:</b> 한 칸을 약 1평(약 3.3㎡) 정도라고 생각하면 방이나 건물의 대략적인 규모를 가늠하기 쉬워. 실제 도면 축척은 아니고, <b>AI용 압축 설정·코드·JSON에는 이 1평 기준을 추가하거나 적용하지 않아.</b></p><ol><li><b>Shift 토글</b>을 켜고 벽을 만들 칸들을 손가락 또는 마우스로 쓸어 선택해.</li><li><b>병합</b>을 누르고 <b>타일 : 벽</b>을 한 번 눌러. 검은 테두리가 벽의 표시야.</li><li>칸을 선택한 다음 입력창에 <code>벽돌벽</code>을 쓰고 <b>글자 적용</b>을 눌러.</li><li><b>Ctrl 토글</b>을 켜고 벽 가운데 한 칸을 지정한 후 <b>부분해제</b>를 눌러.</li><li>분리한 칸에 <code>문</code>을 입력하고 필요하면 <b>타일 : 바닥</b>을 지정해.</li><li>방 안쪽 칸들을 Shift로 선택하고 <b>구역추가</b> → 아래 목록에서 <code>침실</code>이라고 이름 붙여.</li><li><b>현재 구조 저장</b>으로 라이브러리에 이름과 설명을 붙여 저장해.</li></ol>${figure(['벽과 문 예시',cells(Array.from({length:15},(_,i)=>[0,1,2,3,4,5,9,10,11,12,13,14].includes(i)?'wall':i===7?'door':'floor'),{7:'문'})],null,'검정 테두리로 벽을 표시하고 가운데 문을 배치한 예시.')}<div class="guide-note"><b>가장 중요한 구분:</b> 영역은 <b>병합된 칸</b>, 타일은 <b>벽/바닥</b>, 구역은 <b>침실/욕실 같은 용도</b>, 구조물은 <b>라이브러리에 저장된 별도 배치</b>야.</div>`},
+ {title:'처음 시작하기',content:()=>`<h3>격자와 기본 조작</h3><p>이 편집기는 작은 <b>칸</b>을 배열해 방·건물·도로·지도를 만드는 도구야. 위쪽은 북쪽, 아래쪽은 남쪽이야. 칸 크기는 화면 표시용이며 실제 건축 축척과 자동으로 일치하지 않아.</p><h4>격자 크기 바꾸기</h4><ol><li>상단 <b>가로/세로</b>에 칸 수 입력(가로 1~40, 세로 1~30).</li><li><b>격자 변경</b> 누르기. 화면 표시 크기는 <b>화면 칸 크기</b> 슬라이더로 조절해.</li><li>내용이 삭제되는 축소에는 확인창이 나타날 수 있어.</li></ol><h4>칸 선택 방식</h4><ul><li><b>일반 터치/클릭:</b> 한 칸 선택, 직접 글자 입력 가능.</li><li><b>Shift 토글:</b> 켠 뒤 드래그하면 지나간 칸만 다중 선택. PC에서는 Shift+드래그도 가능.</li><li><b>Ctrl 토글:</b> 병합 영역 안의 정확한 한 칸을 선택. PC에서는 Ctrl+클릭도 가능.</li><li>두 토글은 서로 전환되며, 다른 선택을 시작하면 이전 선택을 대체해.</li></ul><div class="guide-note">휴대폰에서는 키보드의 Shift·Ctrl 키 대신 <b>토글 버튼</b>을 사용해. 큰 지도를 스크롤할 때는 Shift 토글을 잠시 꺼야 할 수 있어.</div>`},
+ {title:'영역 편집 · 병합/해제',content:()=>`<h3>영역 = 하나로 합쳐진 칸들</h3><p>선택한 여러 칸을 하나의 <b>영역</b>으로 병합할 수 있어. ㄱ자, 계단형처럼 꼭 직사각형일 필요는 없어.</p>${figure(['선택 전',cells(Array.from({length:15},(_,i)=>[1,2,6,7,11].includes(i)?'chosen':''))],['병합 후의 점유 모양',cells(Array.from({length:15},(_,i)=>[1,2,6,7,11].includes(i)?'chosen':''))],'선택한 경로의 모양이 유지돼. 그림은 점유한 칸을 강조한 개념도야.') }<h4>병합</h4><ol><li><b>Shift 토글</b>로 원하는 칸들을 드래그 선택.</li><li><b>병합</b> 누르기. 여러 병합 영역도 다시 합칠 수 있어.</li></ol><h4>병합 해제</h4><p>해제할 병합 영역을 선택하고 <b>병합 해제</b>를 누르면 개별 칸으로 나뉘어. 여러 병합 영역을 함께 선택하면 동시에 해제해. 원래 글자는 분리된 모든 칸에 계승돼.</p><h4>부분해제 — 벽에 문 뚫기</h4><ol><li><b>Ctrl 토글</b>을 켜고 병합한 영역 안의 한 칸을 선택.</li><li><b>부분해제</b> 버튼 누르기.</li><li>분리된 칸만 글자가 없어지고, 나머지 영역은 원래 글자를 유지해.</li></ol><div class="guide-note">구조물이 배치된 칸은 병합이나 부분해제를 할 수 없어. 먼저 <b>구조 배치 해제</b>를 사용해 줘.</div>`},
+ {title:'타일 지정 · 벽/바닥',content:()=>`<h3>타일 = 칸의 기본 종류</h3><p>타일은 <b>벽</b> 또는 <b>바닥</b> 두 종류야. 단순히 구조물을 꾸미기 위한 표시는 아니고, <b>AI가 이 칸이 통과할 수 있는 바닥인지, 공간을 가로막는 벽인지 근본적인 공간 구조를 이해하도록 돕는 구분</b>이야. 편집 화면에서는 ‘벽’·‘바닥’이라는 글자를 자동으로 넣지 않고 <b>테두리 색</b>으로 나타내며, AI용 압축 설정에는 해당 칸의 타일 종류가 기록돼. 벽의 재질이나 바닥 위 가구는 별도의 텍스트로 작성해.</p>${figure(['벽 타일',cells(Array.from({length:15},()=> 'wall'),{7:'벽돌벽'})],['바닥 타일',cells(Array.from({length:15},()=> 'floor'),{7:'카펫'})],'검정 테두리=벽 / 흰 테두리=바닥. 실제 타일 적용은 선택한 칸에만 이뤄져.') }<h4>사용법</h4><ol><li>한 칸 또는 여러 칸 선택. 이미 병합된 영역도 가능해.</li><li><b>타일 : 벽</b> 또는 <b>타일 : 바닥</b> 누르기.</li><li>필요하면 <b>글자 적용</b>으로 <code>철판벽</code>, <code>벽돌벽</code>, <code>카펫</code> 같은 재질과 물건을 적어.</li></ol><div class="guide-note"><b>타일 버튼은 토글이 아니야.</b> 누르는 순간 선택 영역에만 한 번 적용돼. 기본 타일은 바닥이며 흰색 테두리야. 병합·부분해제·구역과 별개로 취급해.</div>`},
+ {title:'텍스트 · 가구와 설비',content:()=>`<h3>칸 위에 글자 적기</h3><p>타일과 무관하게 가구, 설비, 재질, 메모를 글자로 표시할 수 있어. 글자가 길어도 칸 크기는 늘어나지 않고 넘친 부분은 가려질 수 있어.</p><h4>작성 방식</h4><ul><li><b>직접 입력:</b> 일반 모드에서 칸을 누르고 바로 입력.</li><li><b>상단 입력창:</b> 칸/영역 선택 → 글자 입력 → <b>글자 적용</b>.</li><li><b>일괄 삭제:</b> 칸/영역 선택 → <b>글자 해제</b>.</li></ul>${figure(['실내 예시',cells(Array.from({length:15},()=> 'floor'),{1:'침대',6:'책상',7:'의자',12:'카펫'})],null,'침대·책상 등은 바닥 타일 위에 텍스트로 배치할 수 있어.') }<div class="guide-note">병합된 영역은 하나의 글자를 공유해. <b>병합 해제</b>하면 각 칸에 글자가 계승되고, <b>부분해제</b>하면 분리된 칸만 글자가 지워져.</div>`},
+ {title:'구역 관리 · 용도 지정',content:()=>`<h3>구역 = 공간의 역할과 분류</h3><p><b>영역(병합)</b>과 달리, 구역은 방이나 장소의 <b>용도</b>를 정의해. 예: 침실, 욕실, 작업실, 창고. 구역을 추가하면 배경색과 번호가 부여돼.</p>${figure(['1번 침실 · 2번 욕실',cells(Array.from({length:15},(_,i)=>i%5<3?'z1':'z2'))],null,'구역은 1~9번까지 생성 가능. 색상은 빨강→주황→노랑→초록→파랑→남색→보라→갈색→분홍 순서.') }<h4>구역 추가 및 이름</h4><ol><li>Shift 토글로 해당 구역의 칸들을 선택.</li><li><b>구역추가</b> 클릭.</li><li>화면 아래 구역 목록의 이름 입력칸에 <code>침실</code> 등 작성.</li></ol><h4>구역에서 칸 제외</h4><p>Ctrl 토글로 한 칸을 지정하거나 Shift로 여러 칸을 선택해 <b>구역에서 선택 칸 제외</b>를 눌러.</p><h4>구역 삭제</h4><p>아래 목록에서 <b>구역 삭제</b>를 누르면 구역 전체가 사라져. 번호와 색상은 빈 번호가 없도록 자동으로 앞당겨져. 구역은 최대 9개야.</p><div class="guide-note">구역은 타일·글자와 독립되어 있어. 저장된 구조물을 지도에 배치해도 기존 구역 지정은 유지돼.</div>`},
+ {title:'라이브러리 · 저장된 구조물',content:()=>`<h3>라이브러리 구조물 = 재사용할 수 있는 배치</h3><p>주택·빌라·창고처럼 한 번 만든 내부 평면도를 <b>이름과 설명</b>을 붙여 프로그램 내 라이브러리에 저장해 놓고 재사용해.</p><h4>현재 구조 저장</h4><ol><li>주택 내부 등 원하는 구조를 편집기로 완성.</li><li><b>현재 구조 저장</b> 누르기.</li><li><b>신규로 저장하기</b> 또는 <b>기존 저장에 덮어쓰기</b> 선택.</li><li>신규 저장 시 <b>이름(중복 불가)</b>과 설명을 입력하고 저장해.</li></ol><h4>라이브러리 열기</h4><p><b>라이브러리 열기</b>에서 저장한 구조 목록을 보고, 내부를 미리 살펴보거나 편집기로 불러오거나 삭제할 수 있어.</p><h4>상위 지도에 배치하기</h4><ol><li>주택가·거리 등 큰 지도 작성.</li><li>주택을 놓을 칸(또는 영역) 선택 → <b>선택 영역에 구조 배치</b>.</li><li>라이브러리에서 <code>오래된 주택</code> 선택.</li><li>상위 지도에는 <b>흰 배경·검은 테두리·검은 글씨</b>로 주택 이름만 표시돼.</li><li>배치된 구조물 선택 → <b>살펴보기</b>를 누르면 내부를 읽기 전용으로 볼 수 있어.</li></ol>${figure(['상위 지도 예시',cells(Array.from({length:15},(_,i)=>[1,2,6,7].includes(i)?'building':'floor'),{1:'주택',2:'',6:'',7:'',11:'도로',12:'도로'})],null,'큰 지도에서 건물 내부는 펼쳐지지 않고 구조물의 이름만 표시돼.') }<div class="guide-note guide-warning"><b>주의:</b> 구조물을 배치하면 해당 칸의 원래 글자와 타일은 제거되지만 구역은 남아. 다른 구조물과 겹치게 놓으면 기존 배치를 교체해. <b>라이브러리 구조물이 포함된 지도를 다시 라이브러리 구조물로 저장하는 것은 불가</b>해.</div>`},
+ {title:'저장·공유·초기화',content:()=>`<h3>저장 방법의 차이</h3><div class="guide-labelrow"><span>AI용 압축 설정</span><span>문자열 코드</span><span>JSON 파일</span><span>라이브러리</span></div><h4>AI용 압축 설정 복사</h4><p><b>AI용 압축 설정 복사</b>는 위치·타일·글자·구역·구조물 이름을 AI가 읽기 좋은 텍스트로 정리해. AI채팅 유저노트에 붙여넣기 위한 기능이야.</p><h4>코드 저장 / 코드 불러오기</h4><p>영문·숫자 압축 문자열 하나로 현재 지도를 보관하고 복원해. 배치된 구조물은 이름과 위치만 포함하며 <b>라이브러리 내부 배치 내용은 포함하지 않아.</b> 따라서 다른 사람에게 문자열만 보내면 내부 살펴보기가 작동하지 않을 수 있어.</p><h4>JSON 파일 저장 / JSON 불러오기</h4><p>현재 지도와 지도에 배치된 구조물의 하위 내부 정보까지 함께 묶어서 <b>하나의 JSON 파일</b>로 저장·복원해. 전체 지도를 다른 사용자에게 전달할 때 가장 적합해.</p><h4>전체 초기화</h4><p><b>전체 초기화</b>는 현재 가로·세로 칸 수와 화면 칸 크기는 그대로 두고, 병합·글자·타일·구역·지도 배치를 모두 비워. <b>라이브러리에 따로 저장한 구조물은 지우지 않아.</b></p><div class="guide-note guide-warning"><b>백업 권장:</b> 라이브러리와 자동 저장은 브라우저 저장소에 의존할 수 있어. 중요한 지도는 JSON 파일로 별도 보관해 줘. 코드 불러오기나 JSON 불러오기는 현재 지도를 교체할 수 있어.</div>`},
+ {title:'제작자 · 배포 및 수정 안내',content:()=>`<h3>제작자</h3><div class="guide-note"><p><b>제작 :</b> GPT</p><p><b>아이디어 :</b> 초유미시진리교, 감자루루 <small>(동일인물)</small></p><p><b>그 외에 불평불만 :</b> 위와 같음</p></div><h4>참고 · 배포 및 수정</h4><p><b>제작자의 동의를 구하지 않는 배포와 수정은 언제든지 환영합니다.</b></p>`}
+];
+let current=0,returnFocus=null;
+const dialog=$('guideDialog'),nav=$('guideNav'),content=$('guideContent');
+function show(i){current=Math.max(0,Math.min(chapters.length-1,i));nav.replaceChildren();chapters.forEach((ch,n)=>{const b=document.createElement('button');b.type='button';b.role='tab';b.setAttribute('aria-selected',String(n===current));b.textContent=`${n===0?'★':n+'.'} ${ch.title}`;b.onclick=()=>show(n);nav.append(b)});content.innerHTML=chapters[current].content();content.scrollTop=0;$('guideProgress').textContent=`${current+1} / ${chapters.length}`;$('guidePrevious').disabled=current===0;$('guideNext').disabled=current===chapters.length-1;}
+function open(){returnFocus=document.activeElement;dialog.hidden=false;show(0);document.body.style.overflow='hidden';$('guideClose').focus()}
+function close(){dialog.hidden=true;document.body.style.overflow='';returnFocus?.focus?.()}
+$('guideOpen').addEventListener('click',open);$('guideClose').addEventListener('click',close);
+$('guidePrevious').onclick=()=>show(current-1);$('guideNext').onclick=()=>show(current+1);
+dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
+dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}if(e.key==='Tab'){const f=[...dialog.querySelectorAll('button:not([disabled])')].filter(el=>el.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+})();
+</script>
+</body></html>
